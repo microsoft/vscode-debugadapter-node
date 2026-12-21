@@ -69,17 +69,14 @@ export class ProtocolClient extends ee.EventEmitter {
 	public send(command: 'writeMemoryRequest', args: DebugProtocol.WriteMemoryArguments) : Promise<DebugProtocol.WriteMemoryResponse>;
 	public send(command: string, args?: any) : Promise<DebugProtocol.Response>;
 
-	public send(command: string, args?: any): Promise<DebugProtocol.Response> {
-
-		return new Promise((completeDispatch, errorDispatch) => {
-			this.doSend(command, args, (result: DebugProtocol.Response) => {
-				if (result.success) {
-					completeDispatch(result);
-				} else {
-					errorDispatch(new Error(result.message));
-				}
-			});
+	public async send(command: string, args?: any): Promise<DebugProtocol.Response> {
+		const result = await new Promise<DebugProtocol.Response>(resolve => {
+			this.doSend(command, args, resolve);
 		});
+		if (!result.success) {
+			throw new Error(result.message);
+		}
+		return result;
 	}
 
 	private doSend(command: string, args: any, clb: (result: DebugProtocol.Response) => void): void {
