@@ -31,6 +31,7 @@ export class DebugClient extends ProtocolClient {
 
 	private _runtime: string;
 	private _executable: string;
+	private _args: readonly string[];
 	private _adapterProcess: cp.ChildProcess;
 	private _spawnOptions: cp.SpawnOptions;
 	private _enableStderr: boolean;
@@ -43,7 +44,8 @@ export class DebugClient extends ProtocolClient {
 
 	/**
 	 * Creates a DebugClient object that provides a promise-based API to write
-	 * debug adapter tests.
+	 * debug adapter tests. Additional arguments for the adapter can be passed
+	 * as the final constructor argument.
 	 * A simple mocha example for setting and hitting a breakpoint in line 15 of a program 'test.js' looks like this:
 	 *
 	 * var dc;
@@ -57,10 +59,11 @@ export class DebugClient extends ProtocolClient {
 	 *     return dc.hitBreakpoint({ program: 'test.js' }, 'test.js', 15);
 	 * });
 	 */
-	constructor(debugAdapterRuntime: string, debugAdapterExecutable: string, debugType: string, spawnOptions?: cp.SpawnOptions, enableStderr?: boolean) {
+	constructor(debugAdapterRuntime: string, debugAdapterExecutable: string, debugType: string, spawnOptions?: cp.SpawnOptions, enableStderr?: boolean, debugAdapterArgs: readonly string[] = []) {
 		super();
 		this._runtime = debugAdapterRuntime;
 		this._executable = debugAdapterExecutable;
+		this._args = debugAdapterArgs;
 		this._spawnOptions = spawnOptions;
 		this._enableStderr = enableStderr;
 		this._debugType = debugType;
@@ -94,7 +97,7 @@ export class DebugClient extends ProtocolClient {
 					resolve();
 				});
 			} else {
-				this._adapterProcess = cp.spawn(this._runtime, [ this._executable ], this._spawnOptions);
+				this._adapterProcess = cp.spawn(this._runtime, [ this._executable, ...this._args ], this._spawnOptions);
 				const sanitize = (s: string) => s.toString().replace(/\r?\n$/mg, '');
 				this._adapterProcess.stderr.on('data', (data: string) => {
 					if (this._enableStderr) {

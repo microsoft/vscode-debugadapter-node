@@ -26,6 +26,7 @@
 	"scripts": {
 		"prepack": "npm run compile",
 		"compile": "tsc",
-		"watch": "tsc -w"
+		"watch": "tsc -w",
+		"test": "node --test tests/*.test.js"
 	}
 }
